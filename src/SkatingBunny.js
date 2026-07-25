@@ -8,7 +8,7 @@ export class SkatingBunny {
     this.options = options;
     this.winWidth = window.innerWidth;
     this.winHeight = window.innerHeight;
-    this.gltfFile = new URL("../rabbit6.glb", document.baseURI).href;
+    this.gltfFile = new URL("./rabbit6.glb", document.baseURI).href;
     this.running = true;
     this.destroyed = false;
     this.pointerActive = false;
