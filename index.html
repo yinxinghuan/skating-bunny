@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#332e2e" />
+    <meta name="game-uuid" content="5a83f854-3f47-4c00-9a24-d7e91de58d22" />
+    <title>冰上兔迹 · Skating Bunny</title>
+  </head>
+  <body>
+    <main id="app">
+      <canvas class="webgl" aria-label="Skating Bunny canvas"></canvas>
+      <div class="ice-cover" id="ice-cover">
+        <div class="ice-cover__glow"></div>
+        <button class="ghost-start" id="start-button" type="button" aria-label="开始">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M18.25 7.5a4.25 4.25 0 0 1 8.5 0v11.16a4.24 4.24 0 0 1 6.55 3.56 4.24 4.24 0 0 1 6.2 3.77v5.22c0 8.2-6.64 14.84-14.84 14.84h-1.12c-5.12 0-9.9-2.63-12.65-6.95L5.2 30.17a4.22 4.22 0 0 1 6.93-4.8l2.12 2.6V7.5Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M18.25 21.5V7.5M26.75 21.5v-5.25M33.3 24.5v-2.28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+          <span class="ghost-start__pulse"></span>
+        </button>
+        <div class="ice-cover__title"><span>SKATING</span><span>BUNNY</span></div>
+      </div>
+      <header class="hud" id="hud" hidden>
+        <div class="title-lockup">
+          <strong>SKATING<br />BUNNY</strong>
+          <span>冰上兔迹</span>
+        </div>
+        <div class="score"><i></i><span id="score-value">0 / 5</span></div>
+      </header>
+      <div class="ghost-demo" id="ghost-demo" hidden aria-hidden="true">
+        <svg viewBox="0 0 48 48">
+          <path d="M18.25 7.5a4.25 4.25 0 0 1 8.5 0v11.16a4.24 4.24 0 0 1 6.55 3.56 4.24 4.24 0 0 1 6.2 3.77v5.22c0 8.2-6.64 14.84-14.84 14.84h-1.12c-5.12 0-9.9-2.63-12.65-6.95L5.2 30.17a4.22 4.22 0 0 1 6.93-4.8l2.12 2.6V7.5Z" fill="rgba(255,255,255,.2)" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <section class="result" id="result" hidden>
+        <div class="result__card">
+          <span>ICE SIGNATURE</span>
+          <h1>你的冰上签名<br />完成了</h1>
+          <p>5 CARROTS · 5 条闪光轨迹</p>
+          <button id="restart-button" type="button">再滑一次</button>
+        </div>
+      </section>
+      <a class="credit" href="https://codepen.io/Yakudoo/pen/poqazQo" target="_blank" rel="noopener">ORIGINAL · KARIM MAALOUL</a>
+    </main>
+
+    <script type="x-shader/x-vertex" id="reflectorVertexShader">
+uniform mat4 textureMatrix;
+varying vec4 vUvReflection;
+varying vec2 vUv;
+#include <common>
+#include <shadowmap_pars_vertex>
+#include <logdepthbuf_pars_vertex>
+void main() {
+  #include <beginnormal_vertex>
+  #include <defaultnormal_vertex>
+  #include <begin_vertex>
+  vUvReflection = textureMatrix * vec4(position, 1.0);
+  vUv = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  #include <logdepthbuf_vertex>
+  #include <worldpos_vertex>
+  #include <shadowmap_vertex>
+}
+    </script>
+    <script type="x-shader/x-fragment" id="reflectorFragmentShader">
+uniform vec3 color;
+uniform sampler2D tDiffuse;
+uniform sampler2D tScratches;
+varying vec4 vUvReflection;
+varying vec2 vUv;
+#include <common>
+#include <packing>
+#include <lights_pars_begin>
+#include <shadowmap_pars_fragment>
+#include <shadowmask_pars_fragment>
+#include <logdepthbuf_pars_fragment>
+vec4 blur9(sampler2D image, vec4 uv, vec2 resolution, vec2 direction) {
+  vec4 color = vec4(0.0);
+  vec2 off1 = vec2(1.3846153846) * direction;
+  vec2 off2 = vec2(3.2307692308) * direction;
+  color += texture2DProj(image, uv) * 0.2270270270;
+  color += texture2DProj(image, uv + vec4(off1 / resolution, off1 / resolution)) * 0.3162162162;
+  color += texture2DProj(image, uv - vec4(off1 / resolution, off1 / resolution)) * 0.3162162162;
+  color += texture2DProj(image, uv + vec4(off2 / resolution, off2 / resolution)) * 0.0702702703;
+  color += texture2DProj(image, uv - vec4(off2 / resolution, off2 / resolution)) * 0.0702702703;
+  return color;
+}
+void main() {
+  #include <logdepthbuf_fragment>
+  vec4 displacement = vec4(sin(vUvReflection.y * 3.) * .05, sin(vUvReflection.x * 3.) * .05, 0.0, 0.0);
+  vec2 resolution = vec2(30., 30.);
+  vec4 base = blur9(tDiffuse, vUvReflection + displacement, resolution, vec2(1., 0.)) * .25;
+  base += blur9(tDiffuse, vUvReflection + displacement, resolution, vec2(-1., 0.)) * .25;
+  base += blur9(tDiffuse, vUvReflection + displacement, resolution, vec2(0, 1.)) * .25;
+  base += blur9(tDiffuse, vUvReflection + displacement, resolution, vec2(0, -1.)) * .25;
+  vec4 scratchesCol = texture2D(tScratches, vUv);
+  vec3 col = mix(color, base.rgb, .5);
+  col.rgb += scratchesCol.r * .02;
+  col.gb -= scratchesCol.g * .01;
+  col.gb -= (1.0 - getShadowMask()) * .015;
+  gl_FragColor = vec4(col, 1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}
+    </script>
+    <script type="x-shader/x-vertex" id="simulationVertexShader">
+precision highp float;
+uniform float time;
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  vec4 modelViewPosition = modelViewMatrix * vec4(position, 1.0);
+  gl_Position = projectionMatrix * modelViewPosition;
+}
+    </script>
+    <script type="x-shader/x-fragment" id="simulationFragmentShader">
+precision highp float;
+uniform sampler2D inputTexture;
+uniform vec2 blade1PosOld;
+uniform vec2 blade1PosNew;
+uniform float strength;
+uniform float time;
+varying vec2 vUv;
+float lineSegment(vec2 p, vec2 a, vec2 b, float thickness) {
+  vec2 pa = p - a;
+  vec2 ba = b - a;
+  float h = clamp(dot(pa,ba) / dot(ba,ba), 0.0, 1.0);
+  return smoothstep(thickness, .2 * thickness, length(pa - ba * h));
+}
+void main(void) {
+  vec4 prevTexture = texture2D(inputTexture, vUv);
+  vec3 col = prevTexture.rgb * .999;
+  if (strength > 0.) {
+    float space = .001;
+    float crease = .001;
+    float thickness = .001 + strength * .001;
+    float leftRed = lineSegment(vUv + space, blade1PosOld, blade1PosNew, thickness);
+    float leftGreen = lineSegment(vUv + space + crease, blade1PosOld, blade1PosNew, thickness);
+    float rightRed = lineSegment(vUv - space - crease, blade1PosOld, blade1PosNew, thickness);
+    float rightGreen = lineSegment(vUv - space, blade1PosOld, blade1PosNew, thickness);
+    col.r += (leftRed + rightRed) * strength * 3.0;
+    col.g += (leftGreen + rightGreen) * strength * 3.0;
+    col.r = clamp(col.r, 0., 1.);
+    col.g = clamp(col.g, 0., 1.);
+  }
+  gl_FragColor = vec4(col, 1.0);
+}
+    </script>
+    <script type="x-shader/x-fragment" id="outlineFragmentShader">
+uniform vec3 color;
+void main(void) { gl_FragColor = vec4(color, 1.0); }
+    </script>
+    <script type="x-shader/x-vertex" id="outlineVertexShader">
+uniform float size;
+uniform float time;
+void main() {
+  vec3 transformed = position + normal * size * (1.0 + abs(sin(position.y * time * .02) * 2.0));
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(transformed, 1.0);
+}
+    </script>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

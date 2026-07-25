@@ -1,0 +1,79 @@
+[
+  {
+    "viewport": "390x844",
+    "idle": {
+      "engineObjectCreated": false,
+      "modelLoaded": false,
+      "engineLoaded": false
+    },
+    "ghostState": {
+      "rabbit": [
+        -0.3667245315212828,
+        0,
+        0.6962870682905673
+      ],
+      "speed": [
+        0.20085961536188532,
+        -0.6756115842843062
+      ],
+      "ghostVisible": true
+    },
+    "interaction": {
+      "jumping": true,
+      "target": [
+        0.5364936068268188,
+        0.4852837051099835
+      ],
+      "rabbitY": 1.9999987208996104
+    },
+    "complete": {
+      "carrots": 5,
+      "resultVisible": true,
+      "score": "5 / 5"
+    },
+    "errors": []
+  },
+  {
+    "viewport": "320x568",
+    "idle": {
+      "engineObjectCreated": false,
+      "modelLoaded": false,
+      "engineLoaded": false
+    },
+    "ghostState": {
+      "rabbit": [
+        1.568618124657442,
+        0,
+        -4.608952520521839
+      ],
+      "speed": [
+        0.26497757158697055,
+        -0.6167990676386691
+      ],
+      "ghostVisible": true
+    },
+    "interaction": {
+      "jumping": true,
+      "target": [
+        0.5444934713240466,
+        0.4852837273174798
+      ],
+      "rabbitY": 3.9593618680191973
+    },
+    "complete": {
+      "carrots": 5,
+      "resultVisible": true,
+      "score": "5 / 5"
+    },
+    "errors": []
+  },
+  {
+    "viewport": "baseline-390x844",
+    "rabbit": [
+      0,
+      0,
+      0
+    ],
+    "errors": []
+  }
+]

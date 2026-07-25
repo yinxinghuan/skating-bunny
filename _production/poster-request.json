@@ -1,0 +1,8 @@
+{
+  "endpoint": "https://chat.aiwaves.tech/aigram/api/gen-image",
+  "origin": "https://aigram.app",
+  "selected_source": "https://cdn.aiwaves.tech/prod/telegram/avatar/0/1784986515844613.webp",
+  "selected_source_file": "poster-source.webp",
+  "selection_note": "平台 transit 生成。主体是单只青色滑冰兔、红色胡萝卜、镜面反射与青红冰痕；无手、无设备框、无游戏 UI。后期仅裁掉生成图白色外框并在上方安全区排正式标题。",
+  "prompt": "Square premium cinematic game poster, a single charming stylized cyan ice-skating rabbit carving a dramatic luminous S-curve across a vast black mirror ice rink, one vivid red carrot floating just ahead as the visual target, razor-thin cyan and subtle red skate scratches glowing in the ice, elegant dark chocolate fog, strong mirrored reflection, black ink-like character outline, sophisticated contemporary editorial 3D illustration, playful but not childish, one clear subject readable at 160px thumbnail, dramatic diagonal motion and generous dark negative space in the upper 24 percent for a title, no hands, no fingers, no phone, no device frame, no interface, no logo, no text, no letters, no border, no collage, 1024x1024"
+}

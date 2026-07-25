@@ -1,0 +1,12 @@
+Skating bunny — original work by Karim Maaloul (Yakudoo)
+https://codepen.io/Yakudoo/pen/poqazQo
+
+This adaptation preserves the original Three.js scene structure, rabbit model,
+custom outline shader, reflective-floor shader, blade-trail simulation,
+elastic movement and carrot particle effect.
+
+The rabbit6.glb file is the author-uploaded asset referenced by the original
+CodePen and is redistributed only as a required part of this adaptation.
+
+Product adaptation, touch controls and session design:
+Ghost Pixel for AlterU, 2026.
