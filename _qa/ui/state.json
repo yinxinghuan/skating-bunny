@@ -6,15 +6,22 @@
       "modelLoaded": false,
       "engineLoaded": false
     },
+    "spawnAudit": {
+      "unsafe": 0,
+      "minX": 0.2022062908471613,
+      "maxX": 0.8078508904195492,
+      "minY": 0.25677245545805516,
+      "maxY": 0.6497539441006137
+    },
     "ghostState": {
       "rabbit": [
-        -0.31221799683005014,
+        0.032946910537613394,
         0,
-        0.5119404907138696
+        -0.6382655551524319
       ],
       "speed": [
-        0.21204978246851203,
-        -0.7116738995301457
+        0.22808186376544423,
+        -0.757744640692928
       ],
       "ghostVisible": true
     },
@@ -24,12 +31,19 @@
         0.5364936068268188,
         0.4852837051099835
       ],
-      "rabbitY": 0.9999769762752023
+      "rabbitY": 0.999990710821676
     },
     "complete": {
       "carrots": 5,
       "resultVisible": true,
-      "score": "5 / 5"
+      "carrotProgress": "5 / 5",
+      "points": 1925,
+      "finalScore": 1925,
+      "combo": "×5"
+    },
+    "rankState": {
+      "showing": true,
+      "download": "下载 AlterU"
     },
     "errors": []
   },
@@ -40,15 +54,22 @@
       "modelLoaded": false,
       "engineLoaded": false
     },
+    "spawnAudit": {
+      "unsafe": 0,
+      "minX": 0.19779491695998935,
+      "maxX": 0.8070343343767532,
+      "minY": 0.25808570488786775,
+      "maxY": 0.6473337731258263
+    },
     "ghostState": {
       "rabbit": [
-        1.3652567985426927,
+        2.0770632798555804,
         0,
-        -4.151972986315214
+        -5.51970325160586
       ],
       "speed": [
-        0.27654418927408503,
-        -0.7346013010129255
+        0.23419791213271962,
+        -0.36202385391517183
       ],
       "ghostVisible": true
     },
@@ -58,12 +79,19 @@
         0.5444934713240466,
         0.4852837273174798
       ],
-      "rabbitY": 2.9974190602995034
+      "rabbitY": 3.962403989628139
     },
     "complete": {
       "carrots": 5,
       "resultVisible": true,
-      "score": "5 / 5"
+      "carrotProgress": "5 / 5",
+      "points": 2058,
+      "finalScore": 2058,
+      "combo": "×5"
+    },
+    "rankState": {
+      "showing": true,
+      "download": "下载 AlterU"
     },
     "errors": []
   },

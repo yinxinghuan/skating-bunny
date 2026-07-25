@@ -490,6 +490,69 @@ export class SkatingBunny {
   constrain(v, vMin, vMax) {
     return Math.min(vMax, Math.max(vMin, v));
   }
+
+  getScreenPosition(position) {
+    this.camera.updateMatrixWorld(true);
+    const projected = position.clone().project(this.camera);
+    return {
+      x: (projected.x + 1) * 0.5,
+      y: (1 - projected.y) * 0.5,
+      depth: projected.z,
+      visible:
+        projected.z >= -1 &&
+        projected.z <= 1 &&
+        projected.x >= -0.7 &&
+        projected.x <= 0.7 &&
+        projected.y >= -0.64 &&
+        projected.y <= 0.56
+    };
+  }
+
+  findCarrotSpawnPoint(height) {
+    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const raycaster = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    const point = new THREE.Vector3();
+    const rabbitPosition = this.rabbit?.position || new THREE.Vector3();
+    const playableLimit = this.floorSize * 0.29;
+    const deterministicNdc = [
+      [-0.52, -0.05],
+      [0.52, -0.05],
+      [-0.38, -0.42],
+      [0.38, -0.42],
+      [-0.4, 0.32],
+      [0.4, 0.32],
+      [0, -0.48],
+      [0, 0.24]
+    ];
+
+    for (let attempt = 0; attempt < 40; attempt += 1) {
+      const fallback = deterministicNdc[attempt - 32];
+      ndc.set(
+        fallback?.[0] ?? THREE.MathUtils.randFloat(-0.58, 0.58),
+        fallback?.[1] ?? THREE.MathUtils.randFloat(-0.5, 0.42)
+      );
+      raycaster.setFromCamera(ndc, this.camera);
+      if (!raycaster.ray.intersectPlane(plane, point)) continue;
+      if (
+        Math.abs(point.x) > playableLimit ||
+        Math.abs(point.z) > playableLimit
+      ) continue;
+      const distance = Math.hypot(
+        point.x - rabbitPosition.x,
+        point.z - rabbitPosition.z
+      );
+      if (distance < 2.4) continue;
+      const raisedPoint = point.clone();
+      raisedPoint.y = height;
+      if (this.getScreenPosition(raisedPoint).visible) return raisedPoint;
+    }
+
+    // Camera centre is always reachable; offset to the opposite side of the
+    // rabbit so an unlucky random sequence can never place a carrot off-screen.
+    const direction = rabbitPosition.x > 0 ? -1 : 1;
+    return new THREE.Vector3(direction * 2.8, height, 0);
+  }
   
   testCollision(){
     if (this.isExploding || this.isComplete) return;
@@ -498,7 +561,10 @@ export class SkatingBunny {
     let l = distVec.length();
     if (l <= 1){
       this.carrot.visible = false;
-      this.isComplete = this.options.onCarrot?.() === true;
+      this.isComplete = this.options.onCarrot?.({
+        isJumping: this.isJumping,
+        speed: this.heroSpeed.length()
+      }) === true;
       this.explode(this.carrot.position);
     }
   }
@@ -561,12 +627,11 @@ export class SkatingBunny {
   }
   
   spawnCarrot(){
-
-    let px = (Math.random() - .5) * .3;
-    let py = (Math.random() - .5) * .3;
-    let h = .2 + Math.random() * 1;
-    this.carrot.position.x = px * this.floorSize;
-    this.carrot.position.z = py * this.floorSize;
+    const h = .45 + Math.random() * .65;
+    const target = this.findCarrotSpawnPoint(h);
+    this.carrotSpawnTarget = target.clone();
+    this.carrot.position.x = target.x;
+    this.carrot.position.z = target.z;
     this.carrot.position.y = -1;
 
     this.carrot.scale.set(0,0,0);
@@ -583,7 +648,7 @@ export class SkatingBunny {
     gsap.to(this.carrot.position, {
       duration:1.5,
       ease: "elastic.out",
-      y:h,
+      y:target.y,
     })
   }
 

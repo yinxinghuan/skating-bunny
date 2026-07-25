@@ -45,6 +45,20 @@ async function product(width, height) {
   await page.getByRole("button", { name: "开始" }).click({ force: true });
   await page.waitForFunction(() => window.__SB_QA__?.game?.rabbit, null, { timeout: 60000 });
   await page.waitForTimeout(2950);
+  const spawnAudit = await page.evaluate(() => {
+    const game = window.__SB_QA__.game;
+    const samples = Array.from({ length: 250 }, () => {
+      const point = game.findCarrotSpawnPoint(0.8);
+      return game.getScreenPosition(point);
+    });
+    return {
+      unsafe: samples.filter((sample) => !sample.visible).length,
+      minX: Math.min(...samples.map((sample) => sample.x)),
+      maxX: Math.max(...samples.map((sample) => sample.x)),
+      minY: Math.min(...samples.map((sample) => sample.y)),
+      maxY: Math.max(...samples.map((sample) => sample.y))
+    };
+  });
   const ghostState = await page.evaluate(() => ({
     rabbit: window.__SB_QA__.game.rabbit.position.toArray(),
     speed: window.__SB_QA__.game.heroSpeed.toArray(),
@@ -66,7 +80,13 @@ async function product(width, height) {
     if (current >= 5) break;
     await page.waitForFunction(() => !window.__SB_QA__.game.isExploding);
     await page.evaluate(() => window.__SB_QA__.collect());
-    await page.waitForTimeout(1150);
+    if (attempt === 0) {
+      await page.waitForTimeout(150);
+      await page.screenshot({ path: `_qa/ui/collect-${width}x${height}.png` });
+      await page.waitForTimeout(1000);
+    } else {
+      await page.waitForTimeout(1150);
+    }
     console.log("collect", width, attempt, await page.evaluate(() => ({
       carrots: window.__SB_QA__.carrots,
       exploding: window.__SB_QA__.game.isExploding,
@@ -78,10 +98,20 @@ async function product(width, height) {
   const complete = await page.evaluate(() => ({
     carrots: window.__SB_QA__.carrots,
     resultVisible: !document.querySelector("#result").hidden,
-    score: document.querySelector("#score-value").textContent
+    carrotProgress: document.querySelector("#score-value").textContent,
+    points: Number(document.querySelector("#points-value").textContent),
+    finalScore: Number(document.querySelector("#final-score").textContent),
+    combo: document.querySelector("#combo-value").textContent
   }));
   await page.screenshot({ path: `_qa/ui/result-${width}x${height}.png` });
-  report.push({ viewport: `${width}x${height}`, idle, ghostState, interaction, complete, errors });
+  await page.getByRole("button", { name: "排行榜" }).click();
+  await page.waitForTimeout(250);
+  const rankState = await page.evaluate(() => ({
+    showing: document.querySelector("#leaderboard").classList.contains("is-showing"),
+    download: document.querySelector(".sb-rank-download a")?.textContent || ""
+  }));
+  await page.screenshot({ path: `_qa/ui/rank-${width}x${height}.png` });
+  report.push({ viewport: `${width}x${height}`, idle, spawnAudit, ghostState, interaction, complete, rankState, errors });
   await context.close();
 }
 
