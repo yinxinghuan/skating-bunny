@@ -157,15 +157,28 @@ async function start() {
           get carrots() { return carrots; },
           collect() {
             if (!game?.carrot || !game?.rabbit) return;
-            game.rabbit.position.copy(game.carrot.position);
+            const before = carrots;
+            game.rabbit.position.set(
+              game.carrot.position.x + 1.45,
+              0,
+              game.carrot.position.z
+            );
             game.heroSpeed.set(0, 0);
+            const planarDistance = Math.hypot(
+              game.rabbit.position.x - game.carrot.position.x,
+              game.rabbit.position.z - game.carrot.position.z
+            );
+            const rabbitY = game.rabbit.position.y;
+            const carrotY = game.carrot.position.y;
             game.testCollision();
+            return { before, after: carrots, rabbitY, carrotY, planarDistance };
           },
           jump() { game?.jump(); },
           target(x, y) { game?.setTargetFromClient(x, y); }
         };
       },
       onFirstInteraction,
+      canCollect: () => interacted || baseline,
       onJump: () => tone(180, 0.14, 0, 520),
       onCarrot,
       onCompleteEffect: finishRound,

@@ -556,10 +556,16 @@ export class SkatingBunny {
   
   testCollision(){
     if (this.isExploding || this.isComplete) return;
-    let distVec = this.rabbit.position.clone();
-    distVec.sub(this.carrot.position);
-    let l = distVec.length();
-    if (l <= 1){
+    if (this.options.canCollect && !this.options.canCollect()) return;
+    // Collection is a skating interaction: the player reads contact on the
+    // ice plane, while the carrot's root is intentionally lifted for display.
+    // A full 3D distance made a visually direct hit fail whenever that lift
+    // exceeded the old one-unit radius.
+    const planarDistance = Math.hypot(
+      this.rabbit.position.x - this.carrot.position.x,
+      this.rabbit.position.z - this.carrot.position.z
+    );
+    if (planarDistance <= 1.55){
       this.carrot.visible = false;
       this.isComplete = this.options.onCarrot?.({
         isJumping: this.isJumping,
@@ -627,7 +633,7 @@ export class SkatingBunny {
   }
   
   spawnCarrot(){
-    const h = .45 + Math.random() * .65;
+    const h = .35 + Math.random() * .35;
     const target = this.findCarrotSpawnPoint(h);
     this.carrotSpawnTarget = target.clone();
     this.carrot.position.x = target.x;

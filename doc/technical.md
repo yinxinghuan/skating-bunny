@@ -15,7 +15,7 @@ Vite 6、原生 JavaScript、Three.js 0.156.1、GSAP 3.13、WebGL 2 / GLSL。
 
 ## 3. 核心模块
 
-`SkatingBunny` 管理渲染器、Reflector 冰面、`768/1024` 浮点双缓冲冰痕、弹性运动和距离碰撞。胡萝卜生成先从当前相机安全区反投影到冰面，再检查世界边界、兔子距离和最终屏幕投影。`main.js` 只在点击后动态加载引擎，使用 `IntersectionObserver`、`visibilitychange`、`pagehide/pageshow` 控制渲染生命周期，并通过 `onCarrot` / `onCompleteEffect` 回调同步局内状态。积分由收集间隔、跳跃状态和连续收集倍率组成；最高分通过永久 UUID 调用 AlterU rank save/list，排行榜他人行可打开资料。幽灵手指调用和玩家相同的目标与跳跃入口。音效使用懒创建的 Web Audio，不发网络请求。
+`SkatingBunny` 管理渲染器、Reflector 冰面、`768/1024` 浮点双缓冲冰痕、弹性运动和冰面平面距离碰撞。胡萝卜生成先从当前相机安全区反投影到冰面，再检查世界边界、兔子距离和最终屏幕投影；收集只比较 X/Z 平面，避免展示高度造成视觉接触却判定失败。`main.js` 只在点击后动态加载引擎，使用 `IntersectionObserver`、`visibilitychange`、`pagehide/pageshow` 控制渲染生命周期，并通过 `onCarrot` / `onCompleteEffect` 回调同步局内状态。积分由收集间隔、跳跃状态和连续收集倍率组成；最高分通过永久 UUID 调用 AlterU rank save/list，排行榜他人行可打开资料。幽灵手指调用和玩家相同的目标与跳跃入口。音效使用懒创建的 Web Audio，不发网络请求。
 
 ## 4. 扩展点
 

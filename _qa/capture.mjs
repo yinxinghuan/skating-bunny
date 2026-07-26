@@ -62,6 +62,7 @@ async function product(width, height) {
   const ghostState = await page.evaluate(() => ({
     rabbit: window.__SB_QA__.game.rabbit.position.toArray(),
     speed: window.__SB_QA__.game.heroSpeed.toArray(),
+    carrots: window.__SB_QA__.carrots,
     ghostVisible: !document.querySelector("#ghost-demo").hidden
   }));
   await page.screenshot({ path: `_qa/ui/ghost-${width}x${height}.png` });
@@ -75,12 +76,18 @@ async function product(width, height) {
   }));
   await page.screenshot({ path: `_qa/ui/interaction-${width}x${height}.png` });
 
+  let pickupAudit;
   for (let attempt = 0; attempt < 8; attempt += 1) {
     const current = await page.evaluate(() => window.__SB_QA__.carrots);
     if (current >= 5) break;
-    await page.waitForFunction(() => !window.__SB_QA__.game.isExploding);
-    await page.evaluate(() => window.__SB_QA__.collect());
+    await page.waitForFunction(() =>
+      !window.__SB_QA__.game.isExploding &&
+      window.__SB_QA__.game.carrot.visible &&
+      window.__SB_QA__.game.carrot.position.y >= .3
+    );
+    const collectAudit = await page.evaluate(() => window.__SB_QA__.collect());
     if (attempt === 0) {
+      pickupAudit = collectAudit;
       await page.waitForTimeout(150);
       await page.screenshot({ path: `_qa/ui/collect-${width}x${height}.png` });
       await page.waitForTimeout(1000);
@@ -111,7 +118,7 @@ async function product(width, height) {
     download: document.querySelector(".sb-rank-download a")?.textContent || ""
   }));
   await page.screenshot({ path: `_qa/ui/rank-${width}x${height}.png` });
-  report.push({ viewport: `${width}x${height}`, idle, spawnAudit, ghostState, interaction, complete, rankState, errors });
+  report.push({ viewport: `${width}x${height}`, idle, spawnAudit, ghostState, interaction, pickupAudit, complete, rankState, errors });
   await context.close();
 }
 
