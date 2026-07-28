@@ -77,9 +77,9 @@ async function product(width, height) {
   await page.screenshot({ path: `_qa/ui/interaction-${width}x${height}.png` });
 
   let pickupAudit;
-  for (let attempt = 0; attempt < 8; attempt += 1) {
+  for (let attempt = 0; attempt < 9; attempt += 1) {
     const current = await page.evaluate(() => window.__SB_QA__.carrots);
-    if (current >= 5) break;
+    if (current >= 6) break;
     await page.waitForFunction(() =>
       !window.__SB_QA__.game.isExploding &&
       window.__SB_QA__.game.carrot.visible &&
@@ -98,27 +98,26 @@ async function product(width, height) {
       carrots: window.__SB_QA__.carrots,
       exploding: window.__SB_QA__.game.isExploding,
       complete: window.__SB_QA__.game.isComplete,
-      resultHidden: document.querySelector("#result").hidden
+      milestone: document.querySelector("#milestone").textContent
     })));
   }
-  await page.waitForFunction(() => !document.querySelector("#result").hidden, null, { timeout: 10000 });
-  const complete = await page.evaluate(() => ({
+  const continuous = await page.evaluate(() => ({
     carrots: window.__SB_QA__.carrots,
-    resultVisible: !document.querySelector("#result").hidden,
+    complete: window.__SB_QA__.game.isComplete,
+    carrotVisible: window.__SB_QA__.game.carrot.visible,
     carrotProgress: document.querySelector("#score-value").textContent,
     points: Number(document.querySelector("#points-value").textContent),
-    finalScore: Number(document.querySelector("#final-score").textContent),
     combo: document.querySelector("#combo-value").textContent
   }));
-  await page.screenshot({ path: `_qa/ui/result-${width}x${height}.png` });
-  await page.getByRole("button", { name: "排行榜" }).click();
+  await page.screenshot({ path: `_qa/ui/continuous-6-carrots-${width}x${height}.png` });
+  await page.goto(`http://127.0.0.1:5207/?leaderboard=1`, { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(250);
   const rankState = await page.evaluate(() => ({
     showing: document.querySelector("#leaderboard").classList.contains("is-showing"),
     download: document.querySelector(".sb-rank-download a")?.textContent || ""
   }));
   await page.screenshot({ path: `_qa/ui/rank-${width}x${height}.png` });
-  report.push({ viewport: `${width}x${height}`, idle, spawnAudit, ghostState, interaction, pickupAudit, complete, rankState, errors });
+  report.push({ viewport: `${width}x${height}`, idle, spawnAudit, ghostState, interaction, pickupAudit, continuous, rankState, errors });
   await context.close();
 }
 

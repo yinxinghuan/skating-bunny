@@ -8,20 +8,20 @@
     },
     "spawnAudit": {
       "unsafe": 0,
-      "minX": 0.19646300413892048,
-      "maxX": 0.8061397001600497,
-      "minY": 0.2564925212877913,
-      "maxY": 0.6499449529056043
+      "minX": 0.19731521575224414,
+      "maxX": 0.7990223525518918,
+      "minY": 0.25731866319775726,
+      "maxY": 0.6500669618123467
     },
     "ghostState": {
       "rabbit": [
-        0.023883777503391906,
+        -0.12707380197060983,
         0,
-        -0.6091084009070263
+        -0.10965718876806718
       ],
       "speed": [
-        0.22889855813096946,
-        -0.7601211796412154
+        0.22250594379046426,
+        -0.745285476974503
       ],
       "carrots": 0,
       "ghostVisible": true
@@ -32,22 +32,22 @@
         0.5364936068268188,
         0.4852837051099835
       ],
-      "rabbitY": 0.9999814274359283
+      "rabbitY": 0.9999445204613711
     },
     "pickupAudit": {
       "before": 1,
       "after": 2,
       "rabbitY": 0,
-      "carrotY": 0.790044,
-      "planarDistance": 1.45
+      "carrotY": 0.568608,
+      "planarDistance": 1.4500000000000002
     },
-    "complete": {
-      "carrots": 5,
-      "resultVisible": true,
-      "carrotProgress": "5 / 5",
-      "points": 2090,
-      "finalScore": 2090,
-      "combo": "×5"
+    "continuous": {
+      "carrots": 6,
+      "complete": false,
+      "carrotVisible": true,
+      "carrotProgress": "6",
+      "points": 2599,
+      "combo": "×6"
     },
     "rankState": {
       "showing": true,
@@ -64,20 +64,20 @@
     },
     "spawnAudit": {
       "unsafe": 0,
-      "minX": 0.1988655395602223,
-      "maxX": 0.8063065449365503,
-      "minY": 0.25808941978440597,
-      "maxY": 0.6475115731127534
+      "minX": 0.19983512130653874,
+      "maxX": 0.8050115735831795,
+      "minY": 0.258325031627214,
+      "maxY": 0.649534187281019
     },
     "ghostState": {
       "rabbit": [
-        1.7532019097962035,
+        1.6316625254393915,
         0,
-        -4.940247827700633
+        -4.775673681417767
       ],
       "speed": [
-        0.24807355795484606,
-        -0.4754790410052356
+        0.25829490964057544,
+        -0.5853507580637208
       ],
       "carrots": 0,
       "ghostVisible": true
@@ -88,22 +88,22 @@
         0.5444934713240466,
         0.4852837273174798
       ],
-      "rabbitY": 2.999912150301907
+      "rabbitY": 2.9999851956238386
     },
     "pickupAudit": {
       "before": 1,
       "after": 2,
       "rabbitY": 0,
-      "carrotY": 0.521196,
+      "carrotY": 0.67814,
       "planarDistance": 1.45
     },
-    "complete": {
-      "carrots": 5,
-      "resultVisible": true,
-      "carrotProgress": "5 / 5",
-      "points": 2094,
-      "finalScore": 2094,
-      "combo": "×5"
+    "continuous": {
+      "carrots": 6,
+      "complete": false,
+      "carrotVisible": true,
+      "carrotProgress": "6",
+      "points": 2619,
+      "combo": "×6"
     },
     "rankState": {
       "showing": true,

@@ -29,28 +29,17 @@
           <span>冰上兔迹</span>
         </div>
         <div class="hud-score">
-          <div class="score"><i></i><span id="score-value">0 / 5</span></div>
+          <div class="score"><i></i><span id="score-value" aria-label="0 carrots">0</span></div>
           <div class="points"><span>PTS</span><strong id="points-value">0</strong><em id="combo-value" hidden>×1</em></div>
         </div>
       </header>
       <div class="score-burst" id="score-burst" aria-live="polite"></div>
+      <div class="milestone" id="milestone" aria-live="polite"></div>
       <div class="ghost-demo" id="ghost-demo" hidden aria-hidden="true">
         <svg viewBox="0 0 48 48">
           <path d="M18.25 7.5a4.25 4.25 0 0 1 8.5 0v11.16a4.24 4.24 0 0 1 6.55 3.56 4.24 4.24 0 0 1 6.2 3.77v5.22c0 8.2-6.64 14.84-14.84 14.84h-1.12c-5.12 0-9.9-2.63-12.65-6.95L5.2 30.17a4.22 4.22 0 0 1 6.93-4.8l2.12 2.6V7.5Z" fill="rgba(255,255,255,.2)" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </div>
-      <section class="result" id="result" hidden>
-        <div class="result__card">
-          <span>ICE SIGNATURE</span>
-          <h1>你的冰上签名<br />完成了</h1>
-          <div class="result__score"><small>FINAL SCORE</small><strong id="final-score">0</strong></div>
-          <p id="result-detail">5 CARROTS · 5 条闪光轨迹</p>
-          <footer>
-            <button id="restart-button" type="button">再滑一次</button>
-            <button id="rank-button" type="button">排行榜</button>
-          </footer>
-        </div>
-      </section>
       <button class="sb-champion" id="champion" type="button" hidden></button>
       <section class="sb-leaderboard" id="leaderboard" aria-modal="true" role="dialog">
         <header>

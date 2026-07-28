@@ -1,6 +1,5 @@
 import "./style.css";
 
-const TARGET_CARROTS = 5;
 const canvas = document.querySelector(".webgl");
 const cover = document.querySelector("#ice-cover");
 const startButton = document.querySelector("#start-button");
@@ -11,11 +10,7 @@ const pointsValue = document.querySelector("#points-value");
 const comboValue = document.querySelector("#combo-value");
 const scoreBurst = document.querySelector("#score-burst");
 const ghost = document.querySelector("#ghost-demo");
-const result = document.querySelector("#result");
-const finalScore = document.querySelector("#final-score");
-const resultDetail = document.querySelector("#result-detail");
-const restartButton = document.querySelector("#restart-button");
-const rankButton = document.querySelector("#rank-button");
+const milestone = document.querySelector("#milestone");
 const leaderboard = document.querySelector("#leaderboard");
 const rankClose = document.querySelector("#rank-close");
 const rankList = document.querySelector("#rank-list");
@@ -28,12 +23,12 @@ let loading = false;
 let carrots = 0;
 let points = 0;
 let combo = 0;
-let bestCombo = 0;
 let lastCollectAt = 0;
 let leaderboardRows = [];
 let interacted = false;
 let audioContext;
 let ghostTimers = [];
+let milestoneTimer = 0;
 
 function tone(frequency, duration, delay = 0, endFrequency = frequency) {
   try {
@@ -57,6 +52,19 @@ function tone(frequency, duration, delay = 0, endFrequency = frequency) {
 
 function playCollect() {
   [420, 630, 840].forEach((frequency, index) => tone(frequency, 0.07, index * 0.055));
+}
+
+function showMilestone() {
+  tone(330, 0.32, 0);
+  tone(495, 0.30, 0.08);
+  tone(660, 0.28, 0.16);
+  tone(990, 0.24, 0.24);
+  milestone.textContent = `MILESTONE · ${carrots} CARROTS`;
+  milestone.classList.remove("is-showing");
+  void milestone.offsetWidth;
+  milestone.classList.add("is-showing");
+  clearTimeout(milestoneTimer);
+  milestoneTimer = window.setTimeout(() => milestone.classList.remove("is-showing"), 1100);
 }
 
 function clearGhost() {
@@ -104,7 +112,6 @@ function onCarrot(context = {}) {
   const now = performance.now();
   const gapSeconds = lastCollectAt ? (now - lastCollectAt) / 1000 : 6;
   combo = gapSeconds <= 4.8 ? combo + 1 : 1;
-  bestCombo = Math.max(bestCombo, combo);
   lastCollectAt = now;
   const quickBonus = Math.max(0, Math.round((6 - gapSeconds) * 42));
   const airBonus = context.isJumping ? 120 : 0;
@@ -112,7 +119,8 @@ function onCarrot(context = {}) {
   const gain = Math.round((100 + quickBonus + airBonus) * multiplier);
   points += gain;
   carrots += 1;
-  scoreValue.textContent = `${carrots} / ${TARGET_CARROTS}`;
+  scoreValue.textContent = String(carrots);
+  scoreValue.setAttribute("aria-label", `${carrots} carrots`);
   pointsValue.textContent = String(points);
   comboValue.textContent = `×${combo}`;
   comboValue.hidden = combo < 2;
@@ -121,20 +129,9 @@ function onCarrot(context = {}) {
   score.classList.add("is-hit");
   showScoreBurst(gain, context.isJumping);
   playCollect();
-  return carrots >= TARGET_CARROTS;
-}
-
-function finishRound() {
-  tone(330, 0.32, 0);
-  tone(495, 0.30, 0.08);
-  tone(660, 0.28, 0.16);
-  tone(990, 0.24, 0.24);
-  finalScore.textContent = String(points);
-  resultDetail.textContent = `5 CARROTS · BEST COMBO ×${bestCombo}`;
-  submitScore(points);
-  setTimeout(() => {
-    result.hidden = false;
-  }, 450);
+  if (carrots % 5 === 0) showMilestone();
+  void submitScore(points, carrots % 5 === 0);
+  return false;
 }
 
 async function start() {
@@ -181,7 +178,6 @@ async function start() {
       canCollect: () => interacted || baseline,
       onJump: () => tone(180, 0.14, 0, 520),
       onCarrot,
-      onCompleteEffect: finishRound,
       onError(error) {
         console.error("Skating Bunny asset load failed", error);
         startButton.disabled = false;
@@ -197,25 +193,7 @@ async function start() {
   }
 }
 
-function restart() {
-  carrots = 0;
-  points = 0;
-  combo = 0;
-  bestCombo = 0;
-  lastCollectAt = performance.now();
-  interacted = false;
-  scoreValue.textContent = `0 / ${TARGET_CARROTS}`;
-  pointsValue.textContent = "0";
-  comboValue.hidden = true;
-  result.hidden = true;
-  leaderboard.classList.remove("is-showing");
-  game?.resetRound();
-  setTimeout(runGhostDemo, 700);
-}
-
 startButton.addEventListener("click", start);
-restartButton.addEventListener("click", restart);
-rankButton.addEventListener("click", openLeaderboard);
 rankClose.addEventListener("click", () => leaderboard.classList.remove("is-showing"));
 champion.addEventListener("click", openLeaderboard);
 
@@ -330,16 +308,16 @@ async function refreshLeaderboard() {
   }
 }
 
-async function submitScore(value) {
+async function submitScore(value, refresh = false) {
   if (!A?.canRank || value <= 0) return;
   try {
     await A.callAigramAPI("/note/aigram/ai/game/rank/score/save", "POST", {
       session_id: A.gameUuid,
       score: Math.round(value)
     });
-    window.setTimeout(refreshLeaderboard, 700);
+    if (refresh) window.setTimeout(refreshLeaderboard, 700);
   } catch {
-    // The result remains visible if the platform request fails.
+    // Ranking failure is non-fatal; skating and carrot spawning continue.
   }
 }
 
@@ -359,4 +337,5 @@ window.addEventListener("pageshow", () => game?.setRunning(!document.hidden));
 
 refreshLeaderboard();
 
+if (new URLSearchParams(location.search).get("leaderboard") === "1") openLeaderboard();
 if (baseline) start();
